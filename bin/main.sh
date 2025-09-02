@@ -33,7 +33,7 @@ function startSetup()
         ensureBackupPathExists
         ensureImportPathExists
 
-        /opt/geneweb/distribution/gwsetup -p 2316 -gd /opt/geneweb/distribution/gw -bindir /opt/geneweb/distribution/gw -lang ${LANGUAGE}  -only /opt/geneweb/gwsetup_only.txt 2>&1 | tee -a /opt/geneweb/logs/gwsetup.log
+        /opt/geneweb/distribution/gwsetup.sh -p 2316 -gd /opt/geneweb/distribution/gw -bindir /opt/geneweb/distribution/gw -lang ${LANGUAGE}  -only /opt/geneweb/gwsetup_only.txt 2>&1 | tee -a /opt/geneweb/logs/gwsetup.log
 
     popd 1> /dev/null
 }

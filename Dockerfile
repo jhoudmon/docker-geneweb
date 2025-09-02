@@ -1,7 +1,7 @@
-FROM alpine:3.15.0 AS builder
+FROM alpine:3.22.1 AS builder
 
 # Install packages
-RUN apk add build-base ocaml opam coreutils git m4 perl gmp-dev bash perl-utils
+RUN apk add build-base ocaml opam coreutils git m4 perl gmp-dev bash perl-utils pcre2-dev perl-ipc-system-simple perl-string-shellquote
 
 RUN cpan IPC::System::Simple
 RUN cpan String::ShellQuote
@@ -23,7 +23,7 @@ RUN chmod a+x /home/geneweb/geneweb_install.sh
 RUN /home/geneweb/geneweb_install.sh
 
 # Create final container with compiled binaries
-FROM alpine:3.15.0 
+FROM alpine:3.22.1 
 
 # Install packages
 RUN apk add bash gmp
