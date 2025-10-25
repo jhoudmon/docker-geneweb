@@ -4,11 +4,11 @@ set -e
 # Get latest geneweb source code from github
 git clone https://github.com/geneweb/geneweb /home/geneweb/source
 cd /home/geneweb/source
-git checkout bad0f3b3df72297595b92ce7ba8bc8c6937f9c2c
+git checkout v7.1-beta
 
 # Init opam and switch to OCaml 4.12.1
 opam init --yes --disable-sandboxing
-opam switch create 4.12.1 --yes
+opam switch create 4.14.1 ocaml-base-compiler.4.14.1 --yes
 eval $(opam env)
 
 # Install geneweb dependencies
