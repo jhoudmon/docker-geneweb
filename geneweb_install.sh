@@ -7,7 +7,7 @@ cd /home/geneweb/source
 git checkout v7.1-beta
 
 # Init opam and switch to OCaml 4.12.1
-opam init --yes --disable-sandboxing
+opam init --bare --yes --disable-sandboxing  # --bare : pas d’environnement par défaut (dernière version d’OCaml), inutile
 opam switch create 4.14.1 ocaml-base-compiler.4.14.1 --yes
 eval $(opam env)
 

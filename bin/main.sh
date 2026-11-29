@@ -4,8 +4,9 @@ set -e
 
 function startPortal()
 {
+    # Journal sur la sortie d'erreur : Docker le garde, borné par le compose (un fichier dans le conteneur grossirait sans fin)
     # Start GeneWeb
-    /opt/geneweb/distribution/gwd -bd /opt/geneweb/distribution/bases -lang fr -hd /opt/geneweb/distribution/gw -p 2317 -log /opt/geneweb/logs/geneweb.log -add_lexicon /opt/geneweb/distribution/gw/lang/lexicon.txt
+    /opt/geneweb/distribution/gwd -bd /opt/geneweb/distribution/bases -lang fr -hd /opt/geneweb/distribution/gw -p 2317 -log "<stderr>" -add_lexicon /opt/geneweb/distribution/gw/lang/lexicon.txt
 }
 
 function ensureBackupPathExists()

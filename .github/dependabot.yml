@@ -1,0 +1,8 @@
+# Images de base du Dockerfile (Debian, en version datée) : une pull request par nouvelle version, à reconstruire sur
+# le NAS (ninapsy-app, deploy/README.md, « GeneWeb »).
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly

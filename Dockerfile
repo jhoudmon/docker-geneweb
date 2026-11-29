@@ -1,59 +1,38 @@
-FROM alpine:3.22.1 AS builder
+# Image GeneWeb, construite sur le NAS. Debian plutôt qu'Alpine : le moteur Docker de Container Station rejette des
+# appels système récents employés par musl (ninapsy-app, deploy/README.md, « Principes »). Images de base en version
+# datée exacte, suivies par Dependabot ; reconstruire chaque mois pour les correctifs du système.
+FROM debian:trixie-20261123 AS builder
 
-# Install packages
-RUN apk add build-base ocaml opam coreutils git m4 perl gmp-dev bash perl-utils pcre2-dev perl-ipc-system-simple perl-string-shellquote
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential ca-certificates curl git m4 patch rsync unzip opam pkg-config \
+        libgmp-dev libpcre2-dev perl libipc-system-simple-perl libstring-shellquote-perl \
+    && rm -rf /var/lib/apt/lists/*
 
-RUN cpan IPC::System::Simple
-RUN cpan String::ShellQuote
- 
-# Create geneweb user
-RUN adduser --disabled-password geneweb
-
-# Change user
+RUN useradd -m geneweb
 USER geneweb
+COPY --chown=geneweb:geneweb geneweb_install.sh /home/geneweb/
+RUN chmod a+x /home/geneweb/geneweb_install.sh && /home/geneweb/geneweb_install.sh
 
-# Copy files
-RUN mkdir -p /home/geneweb
-COPY --chown=geneweb:geneweb geneweb_install.sh /home/geneweb
+FROM debian:trixie-20261123-slim
 
-# Make script executable
-RUN chmod a+x /home/geneweb/geneweb_install.sh
+RUN apt-get update && apt-get install -y --no-install-recommends libgmp10 libpcre2-8-0 \
+    && rm -rf /var/lib/apt/lists/*
 
-# Install geneweb
-RUN /home/geneweb/geneweb_install.sh
-
-# Create final container with compiled binaries
-FROM alpine:3.22.1 
-
-# Install packages
-RUN apk add bash gmp
-
-# Copy script to local bin folder
 COPY bin/*.sh /usr/local/bin/
-
-# Make script executable
 RUN chmod a+x /usr/local/bin/*.sh
 
-# Create geneweb user
-RUN adduser -u1001 --disabled-password geneweb
+RUN useradd -u 1001 -m geneweb
 
-# Copy files
-RUN mkdir -p /opt/geneweb/distribution
-RUN chown -R geneweb:geneweb /opt/geneweb
+RUN mkdir -p /opt/geneweb/distribution /opt/geneweb/logs && chown -R geneweb:geneweb /opt/geneweb
 COPY --from=builder --chown=geneweb:geneweb /home/geneweb/source/distribution /opt/geneweb/distribution
-
 COPY --chown=geneweb:geneweb bin/gwd /opt/geneweb/distribution/
 RUN chmod a+x /opt/geneweb/distribution/gwd
 
-RUN mkdir -p /opt/geneweb/logs
-RUN chown geneweb:geneweb /opt/geneweb/logs
-
-# Expose the geneweb and gwsetup ports to the docker host
+# gwd (le site) ; gwsetup (l'administration des bases), lancé seulement à la demande
 EXPOSE 2317
 EXPOSE 2316
 
-# Run the container as the geneweb user
 USER geneweb
 
 ENTRYPOINT ["main.sh"]
-CMD ["start-all"]
+CMD ["start-portal"]
